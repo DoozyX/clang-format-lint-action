@@ -32,11 +32,15 @@ Example: 'cpp,h'
 
 ### `clangFormatVersion`
 
-What clang-format version should be used.\
+What clang-format version should be used. Can be a single version or a comma-separated list of versions to try.\
 Available version are\
 5,6,7,8,9,10,11(11.0.0),11.0.0, 11.1.0, 12(12.0.1), 12.0.0, 12.0.1, 13(13.0.0), 13.0.0, 14(14.0.0), 14.0.0, 15(15.0.2), 15.0.2, 16(16.0.3), 16.0.0, 16.0.3, 17(17.0.4), 17.0.4, 18(18.1.8), 18.1.3, 18.1.8, 19, 20\
 Default: 18\
-Example: 15
+\
+Single version example: `clangFormatVersion: 15`\
+Multiple versions example: `clangFormatVersion: '16,17,18'`\
+\
+When multiple versions are specified, the action will **succeed if ANY of the versions** formats the code correctly. This is useful when transitioning between clang-format versions or when you want to accept formatting from multiple versions.
 
 ### `style`
 
@@ -82,6 +86,7 @@ jobs:
 
 ## Example usage
 
+### Single version (backward compatible)
 ```yml
 name: test-clang-format
 
@@ -102,6 +107,27 @@ jobs:
         style: chromium
 ```
 
+### Multiple versions (succeeds if ANY version formats correctly)
+```yml
+name: test-clang-format-multi-version
+
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v2
+    - uses: DoozyX/clang-format-lint-action@v0.20
+      with:
+        source: '.'
+        exclude: './third_party ./external'
+        extensions: 'h,cpp'
+        clangFormatVersion: '16,17,18'  # Accepts any of these versions
+        style: chromium
+```
+
 ## Run locally
 
 Install Docker and then run:
@@ -114,7 +140,14 @@ When the image is built, run the linting:
 
 ```bash
 docker run -it --rm --workdir /src -v $(pwd):/src clang-format-lint \
-    --clang-format-executable /clang-format/clang-format9 -r --exclude .git .
+    --clang-format-versions 18 -r --exclude .git .
+```
+
+For multiple versions:
+
+```bash
+docker run -it --rm --workdir /src -v $(pwd):/src clang-format-lint \
+    --clang-format-versions '16,17,18' -r --exclude .git .
 ```
 
 Actions clion format binary are from https://github.com/muttleyxd/clang-tools-static-binaries
