@@ -23,9 +23,9 @@ import subprocess
 import sys
 import traceback
 import re
-from distutils.util import strtobool
 
 from functools import partial
+
 
 try:
     from subprocess import DEVNULL  # py3k
@@ -311,8 +311,7 @@ def main():
     parser.add_argument(
         '-i',
         '--inplace',
-        type=lambda x: bool(strtobool(x)),
-        default=False,
+        action='store_true',
         help='Just fix files (`clang-format -i`) instead of returning a diff')
 
     args = parser.parse_args()
