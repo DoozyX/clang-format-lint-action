@@ -18,7 +18,7 @@ inputs:
     required: false
     default: 'c,h,C,H,cpp,hpp,cc,hh,c++,h++,cxx,hxx'
   clangFormatVersion:
-    description: 'Version of clang-format'
+    description: 'Version of clang-format (single version like "18" or comma-separated list like "16,17,18" to try multiple versions)'
     required: false
     default: '18'
   style:
@@ -33,8 +33,8 @@ runs:
   using: 'docker'
   image: 'Dockerfile'
   args:
-    - --clang-format-executable
-    - /clang-format/clang-format${{ inputs.clangFormatVersion }}
+    - --clang-format-versions
+    - ${{ inputs.clangFormatVersion }}
     - -r
     - --color
     - always
