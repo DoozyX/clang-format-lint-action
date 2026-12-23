@@ -1,4 +1,4 @@
-FROM python:3.9-alpine
+FROM dhi.io/python:3.14.11-alpine3.24-sfw-dev
 
 COPY run-clang-format.py /run-clang-format.py
 COPY entrypoint.sh /entrypoint.sh
